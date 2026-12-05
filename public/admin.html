@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Organisateur – OCTOSPIKE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  * { box-sizing: border-box; }
+  :root { --bg: #f4efeb; --card: #fff; --ink: #1b1715; --mut: #7a6c63; --line: #e4dad3; --acc: #0f8f96; --warn: #d9480f; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 15px/1.45 var(--font); }
+  h1, h2, h3, button, .big { font-family: var(--font); font-weight: 700; }
+  .top { position: sticky; top: 0; z-index: 10; background: #1b1715; color: #fff; display: flex; align-items: center; gap: 14px; padding: 10px 24px; }
+  .top img { height: 42px; filter: invert(1); }
+  .top h1 { font-size: 20px; margin: 0; flex: 1; }
+  .top .st { font-size: 13px; padding: 5px 10px; border-radius: 99px; background: #4a2a1c; color: #ffb38a; }
+  .top .st.on { background: #173b2a; color: #7ED957; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 80px; }
+  section { background: var(--card); border-radius: 18px; padding: 22px 24px; margin: 18px 0; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  section > h2 { margin: 0 0 4px; font-size: 22px; }
+  .sub { color: var(--mut); margin: 0 0 16px; }
+  .step { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--acc); margin: 20px 0 8px; font-family: var(--font); font-weight: 700; }
+  button { border: 0; border-radius: 12px; padding: 10px 16px; font-size: 15px; cursor: pointer; background: #ece4de; color: var(--ink); }
+  button:hover { filter: brightness(.96); }
+  button.primary { background: var(--acc); color: #fff; }
+  button.go { background: #1b1715; color: #FFDE59; font-size: 20px; padding: 16px 28px; }
+  button.danger { background: #ffe3e3; color: #c92a2a; }
+  input, select { font: inherit; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; width: 100%; }
+  input:focus, select:focus { outline: none; border-color: var(--acc); }
+  label { display: block; font-size: 13px; color: var(--mut); margin: 10px 0 4px; }
+  .layouts { display: flex; gap: 14px; flex-wrap: wrap; }
+  .layout { width: 180px; padding: 12px; border-radius: 14px; border: 3px solid var(--line); background: #fff; text-align: center; }
+  .layout.sel { border-color: var(--acc); background: #e9f8f8; }
+  .layout .ico { display: flex; height: 64px; border-radius: 8px; overflow: hidden; background: #cdb4a5; gap: 3px; padding: 0; margin-bottom: 8px; }
+  .layout .ico i { flex: 1; background: rgba(255,255,255,.35); }
+  .layout .big { font-size: 17px; }
+  .cols { display: grid; gap: 14px; }
+  .colcard { border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; border-top: 8px solid var(--c, #5CE1E6); }
+  .colcard h3 { margin: 0; font-size: 17px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sw { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .sw span { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line); }
+  .sw span.sel { box-shadow: 0 0 0 3px var(--ink); }
+  .chk { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--ink); font-size: 14px; }
+  .chk input { width: auto; }
+  .note { font-size: 13px; color: var(--mut); }
+  .warnbox { background: #fff4e6; color: #a23d0a; border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  .preview { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+  .preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .publish { display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .badge { font-size: 13px; padding: 5px 10px; border-radius: 99px; background: #fff4e6; color: #a23d0a; }
+  .badge.ok { background: #e6f8ec; color: #237a3c; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .live { border: 2px solid var(--line); border-radius: 16px; padding: 14px; border-top: 8px solid var(--c, #5CE1E6); }
+  .live h3 { margin: 0 0 2px; font-size: 16px; }
+  .live .ph { color: var(--mut); font-size: 13px; min-height: 19px; }
+  .live table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .live td { padding: 4px 2px; }
+  .live td.n { font-family: var(--font); font-weight: 700; }
+  .live td.p { font-family: var(--font); font-weight: 700; font-size: 30px; text-align: right; width: 60px; }
+  .live td.s { color: var(--mut); font-size: 13px; text-align: right; }
+  .ed input { padding: 6px 8px; }
+  .setrow { display: grid; grid-template-columns: 50px 1fr 1fr 36px; gap: 6px; align-items: center; margin: 4px 0; font-size: 13px; }
+  .setrow button { padding: 6px; }
+  .ref { text-align: center; }
+  .ref img { width: 190px; height: 190px; image-rendering: pixelated; }
+  .ref .url { font-size: 12.5px; word-break: break-all; color: var(--mut); }
+  .ref .code { font-family: var(--font); font-weight: 700; font-size: 30px; letter-spacing: 4px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal .box { background: #fff; border-radius: 18px; padding: 24px; width: min(560px, 92vw); }
+  .modal h2 { margin: 0 0 10px; }
+  .modal .btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1b1715; color: #fff; padding: 12px 20px; border-radius: 12px; z-index: 60; }
+  @media (max-width: 900px) { .grid3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="/img/logo-octospike.png" alt="">
+  <h1>OCTOSPIKE · Organisateur</h1>
+  <span class="st" id="net">Connexion…</span>
+  <button class="primary" id="open-screen">Ouvrir le grand écran ↗</button>
+</div>
+
+<main>
+  <!-- 1. Préparer l'affichage -->
+  <section>
+    <h2>1. Préparer l'affichage</h2>
+    <p class="sub">Rien ne change sur le grand écran tant que vous n'avez pas cliqué sur « Afficher sur le grand écran ».</p>
+
+    <div class="step">Étape 1 · Combien de matchs afficher ?</div>
+    <div class="layouts" id="layouts"></div>
+
+    <div class="step">Étape 2 · Les matchs</div>
+    <div class="cols" id="colforms"></div>
+    <label class="chk"><input type="checkbox" id="showwon"> Afficher le nombre de sets gagnés à côté de l'historique des sets</label>
+    <div id="dupwarn" class="warnbox hidden">Le même terrain est choisi dans deux colonnes. Choisissez un terrain différent pour chaque colonne.</div>
+
+    <div class="step">Étape 3 · Aperçu et affichage</div>
+    <div class="preview"><iframe id="preview" src="/ecran?apercu=1" title="Aperçu"></iframe></div>
+    <div class="publish">
+      <button class="go" id="publish">Afficher sur le grand écran</button>
+      <span class="badge" id="pubstate"></span>
+    </div>
+  </section>
+
+  <!-- 2. Scores en direct -->
+  <section>
+    <h2>2. Scores en direct</h2>
+    <p class="sub">Les scores se mettent à jour tout seuls. Cliquez sur « Corriger » pour modifier un score ou un set.</p>
+    <div class="grid3" id="lives"></div>
+  </section>
+
+  <!-- 3. Arbitres -->
+  <section>
+    <h2>3. Téléphones des arbitres</h2>
+    <p class="sub">Chaque arbitre scanne le QR code de son terrain (téléphone connecté au même Wi-Fi que cet ordinateur), puis tape le code.</p>
+    <div id="ipbox"></div>
+    <div class="grid3" id="refs" style="margin-top:14px"></div>
+    <p style="margin-top:16px"><button id="print">Imprimer les fiches arbitres</button></p>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="box">
+  <h2 id="m-title"></h2><div id="m-text"></div>
+  <div class="btns"><button id="m-no">Annuler</button><button class="primary" id="m-yes">Confirmer</button></div>
+</div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="/live.js"></script>
+<script>
+  var PHASES = ['Match de poule', 'Quart de finale', 'Demi-finale', 'Classement 3/4', 'Classement 5/6', 'Classement 7/8', 'Finale'];
+  var NEXTS = ['Demi-finale', 'Finale', 'Classement 3/4', 'Classement 5/6', 'Classement 7/8', 'Quart de finale'];
+  var POS = { 1: ['Plein écran'], 2: ['Gauche', 'Droite'], 3: ['Gauche', 'Centre', 'Droite'] };
+  var live = null, draft = null, published = null, editing = {}, ipChoice = null;
+  function $(id) { return document.getElementById(id); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function toast(m) { var e = $('toast'); e.textContent = m; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.add('hidden'); }, 3000); }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function ask(title, html, onYes, yesLabel) {
+    $('m-title').textContent = title; $('m-text').innerHTML = html; $('m-yes').textContent = yesLabel || 'Confirmer';
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = function () { $('modal').classList.add('hidden'); };
+    $('m-yes').onclick = function () { $('modal').classList.add('hidden'); onYes(); };
+  }
+
+  // ---------- Brouillon (ce qu'on prépare) ----------
+  function metaOf(m) { return { phase: m.phase, teamA: m.teamA, teamB: m.teamB, next: m.next, color: m.color || 'cyan', resetScores: false }; }
+  function initDraft() {
+    draft = { screen: clone(live.screen), matches: {} };
+    ['1', '2', '3'].forEach(function (t) { draft.matches[t] = metaOf(live.matches[t]); });
+    published = JSON.stringify(draftSignature(live));
+  }
+  function draftSignature(src) {
+    var n = src.screen.columns, sig = { c: n, w: src.screen.showSetsWon !== false, s: [] };
+    for (var i = 0; i < n; i++) { var t = src.screen.slots[i], m = src.matches[t]; sig.s.push([t, m.phase, m.teamA, m.teamB, m.next, m.color || 'cyan']); }
+    return sig;
+  }
+
+  function renderLayouts() {
+    var h = '';
+    [1, 2, 3].forEach(function (n) {
+      var ico = ''; for (var i = 0; i < n; i++) ico += '<i></i>';
+      h += '<div class="layout' + (draft.screen.columns === n ? ' sel' : '') + '" data-n="' + n + '"><div class="ico">' + ico + '</div>' +
+           '<div class="big">' + n + ' match' + (n > 1 ? 's' : '') + '</div><div class="note">' + (n === 1 ? 'plein écran' : n + ' colonnes') + '</div></div>';
+    });
+    $('layouts').innerHTML = h;
+  }
+
+  function options(list, val, extraEmpty) {
+    var h = extraEmpty ? '<option value="">' + extraEmpty + '</option>' : '';
+    var known = list.some(function (p) { return p.toUpperCase() === (val || '').toUpperCase(); });
+    list.forEach(function (p) { h += '<option' + (p.toUpperCase() === (val || '').toUpperCase() ? ' selected' : '') + '>' + p + '</option>'; });
+    h += '<option value="__autre"' + (!known && val ? ' selected' : '') + '>Autre (à écrire)…</option>';
+    return h;
+  }
+
+  function renderColForms() {
+    var n = draft.screen.columns, h = '';
+    $('colforms').style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+    for (var i = 0; i < n; i++) {
+      var t = draft.screen.slots[i], m = draft.matches[t], lm = live.matches[t];
+      var phaseKnown = PHASES.some(function (p) { return p.toUpperCase() === (m.phase || '').toUpperCase(); });
+      var nextKnown = NEXTS.some(function (p) { return p.toUpperCase() === (m.next || '').toUpperCase(); });
+      var sw = ''; Object.keys(TEAM_COLORS).forEach(function (k) { sw += '<span title="' + k + '" data-color="' + k + '" style="background:' + TEAM_COLORS[k] + '" class="' + (m.color === k ? 'sel' : '') + '"></span>'; });
+      var teamsChanged = (m.teamA || '') !== (lm.teamA || '') || (m.teamB || '') !== (lm.teamB || '');
+      var hasScore = lm.pointsA || lm.pointsB || (lm.sets || []).length;
+      h += '<div class="colcard" data-i="' + i + '" style="--c:' + colorOf(m.color) + '">' +
+        '<h3>Colonne ' + (i + 1) + ' · ' + POS[n][i] + '</h3>' +
+        '<label>Terrain (arbitre)</label><select data-f="slot">' + ['1', '2', '3'].map(function (x) { return '<option value="' + x + '"' + (x === t ? ' selected' : '') + '>Terrain ' + x + '</option>'; }).join('') + '</select>' +
+        '<label>Phase du match</label><select data-f="phaseSel">' + options(PHASES, m.phase, '(aucune)') + '</select>' +
+        '<input data-f="phase" placeholder="Ex. : Match de poule A" value="' + esc(m.phase) + '" class="' + (!phaseKnown && m.phase ? '' : 'hidden') + '" style="margin-top:6px">' +
+        '<div class="two"><div><label>Équipe du haut</label><input data-f="teamA" list="teams" value="' + esc(m.teamA) + '" placeholder="Ex. : EMINES"></div>' +
+        '<div><label>Équipe du bas</label><input data-f="teamB" list="teams" value="' + esc(m.teamB) + '" placeholder="Ex. : ENCG AGADIR"></div></div>' +
+        '<label>Prochaine étape (« NEXT : »)</label><select data-f="nextSel">' + options(NEXTS, m.next, '(ne rien afficher)') + '</select>' +
+        '<input data-f="next" placeholder="Ex. : Finale" value="' + esc(m.next) + '" class="' + (!nextKnown && m.next ? '' : 'hidden') + '" style="margin-top:6px">' +
+        '<label>Couleur</label><div class="sw">' + sw + '</div>' +
+        '<label class="chk"><input type="checkbox" data-f="resetScores"' + (m.resetScores ? ' checked' : '') + '> Nouveau match : remettre les scores à zéro</label>' +
+        (hasScore ? '<div class="note">Score actuel du terrain ' + t + ' : ' + lm.pointsA + '–' + lm.pointsB + ', ' + (lm.sets || []).length + ' set(s) joué(s)</div>' : '') +
+        (teamsChanged && hasScore && !m.resetScores ? '<div class="warnbox">Les équipes ont changé mais le terrain a encore des points. Cochez « Nouveau match » si c\'est un nouveau match.</div>' : '') +
+        '</div>';
+    }
+    $('colforms').innerHTML = h;
+    var dl = document.getElementById('teams') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'teams' }));
+    dl.innerHTML = (live.teamsUsed || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
+    $('showwon').checked = draft.screen.showSetsWon !== false;
+    checkDup();
+  }
+
+  function checkDup() {
+    var n = draft.screen.columns, s = draft.screen.slots.slice(0, n);
+    var dup = s.some(function (x, i) { return s.indexOf(x) !== i; });
+    $('dupwarn').classList.toggle('hidden', !dup);
+    $('publish').disabled = dup; $('publish').style.opacity = dup ? .4 : 1;
+    return dup;
+  }
+
+  function sendPreview() {
+    var f = $('preview'); if (f.contentWindow) f.contentWindow.postMessage(draft, '*');
+    var changed = JSON.stringify(draftSignature({ screen: draft.screen, matches: draft.matches })) !== published ||
+      Object.keys(draft.matches).some(function (t) { return draft.matches[t].resetScores && draft.screen.slots.slice(0, draft.screen.columns).indexOf(t) >= 0; });
+    var b = $('pubstate'); b.textContent = changed ? 'Modifications pas encore affichées' : 'Le grand écran affiche exactement cet aperçu';
+    b.classList.toggle('ok', !changed);
+  }
+  $('preview').addEventListener('load', function () { setTimeout(sendPreview, 300); });
+
+  $('layouts').addEventListener('click', function (e) {
+    var c = e.target.closest('.layout'); if (!c) return;
+    draft.screen.columns = Number(c.getAttribute('data-n'));
+    renderLayouts(); renderColForms(); sendPreview();
+  });
+  $('showwon').addEventListener('change', function () { draft.screen.showSetsWon = this.checked; sendPreview(); });
+
+  function onField(e) {
+    var card = e.target.closest('.colcard'); if (!card) return;
+    var i = Number(card.getAttribute('data-i')), t = draft.screen.slots[i], m = draft.matches[t];
+    var f = e.target.getAttribute('data-f'), v = e.target.value;
+    if (f === 'slot') {
+      var other = draft.screen.slots.indexOf(v);
+      if (other !== -1) draft.screen.slots[other] = t; // échange : jamais deux fois le même terrain
+      draft.screen.slots[i] = v;
+      renderColForms(); sendPreview(); return;
+    }
+    if (f === 'phaseSel' || f === 'nextSel') {
+      var key = f === 'phaseSel' ? 'phase' : 'next', inp = card.querySelector('[data-f="' + key + '"]');
+      if (v === '__autre') { inp.classList.remove('hidden'); inp.value = ''; inp.focus(); m[key] = ''; }
+      else { inp.classList.add('hidden'); m[key] = v; inp.value = v; }
+    } else if (f === 'resetScores') { m.resetScores = e.target.checked; if (e.type === 'change') { renderColForms(); } }
+    else if (f) { m[f] = v; }
+    if (e.type === 'change' && (f === 'teamA' || f === 'teamB')) {
+      var lm = live.matches[t];
+      if (!m.resetScores && ((m.teamA || '') !== (lm.teamA || '') || (m.teamB || '') !== (lm.teamB || '')) && (lm.pointsA || lm.pointsB || lm.sets.length)) {
+        m.resetScores = true; renderColForms();
+      }
+    }
+    sendPreview();
+  }
+  $('colforms').addEventListener('input', onField);
+  $('colforms').addEventListener('change', onField);
+  $('colforms').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-color]'); if (!s) return;
+    var i = Number(e.target.closest('.colcard').getAttribute('data-i'));
+    draft.matches[draft.screen.slots[i]].color = s.getAttribute('data-color');
+    renderColForms(); sendPreview();
+  });
+
+  $('publish').onclick = function () {
+    if (checkDup()) return;
+    var n = draft.screen.columns, lines = '';
+    for (var i = 0; i < n; i++) {
+      var t = draft.screen.slots[i], m = draft.matches[t];
+      lines += '<li><b>' + POS[n][i] + '</b> – Terrain ' + t + ' · ' + esc(m.phase || 'sans phase') + ' : <b>' + esc(m.teamA || '-') + '</b> contre <b>' + esc(m.teamB || '-') + '</b>' +
+        (m.next ? ' · NEXT : ' + esc(m.next) : '') + (m.resetScores ? ' <span style="color:#c92a2a">(scores remis à zéro)</span>' : '') + '</li>';
+    }
+    ask('Afficher sur le grand écran ?', '<p>Le grand écran va afficher <b>' + n + ' match' + (n > 1 ? 's' : '') + '</b> :</p><ul>' + lines + '</ul>', function () {
+      var body = { screen: draft.screen, matches: {} };
+      for (var i = 0; i < n; i++) { var t = draft.screen.slots[i]; body.matches[t] = draft.matches[t]; }
+      post('/api/admin/publish', body).then(function (j) {
+        if (!j.ok) return toast(j.error || 'Erreur');
+        Object.keys(draft.matches).forEach(function (t) { draft.matches[t].resetScores = false; });
+        published = JSON.stringify(draftSignature({ screen: draft.screen, matches: draft.matches }));
+        toast('C\'est affiché sur le grand écran ✔');
+      });
+    }, 'Oui, afficher');
+  };
+
+  // ---------- Scores en direct ----------
+  function renderLives() {
+    var h = '';
+    ['1', '2', '3'].forEach(function (t) {
+      var m = live.matches[t], c = colorOf(m.color), won = setsWon(m), shown = live.screen.slots.slice(0, live.screen.columns).indexOf(t) >= 0;
+      h += '<div class="live" style="--c:' + c + '"><h3>Terrain ' + t + (shown ? '' : ' <span class="note">(pas affiché)</span>') + '</h3><div class="ph">' + esc(m.phase) + '</div>';
+      if (editing[t]) {
+        var e = editing[t];
+        h += '<div class="ed" data-t="' + t + '"><div class="two"><div><label>' + esc(m.teamA || 'Équipe du haut') + '</label><input type="number" min="0" data-e="pointsA" value="' + e.pointsA + '"></div>' +
+          '<div><label>' + esc(m.teamB || 'Équipe du bas') + '</label><input type="number" min="0" data-e="pointsB" value="' + e.pointsB + '"></div></div>' +
+          '<label>Sets terminés (haut – bas)</label>' +
+          e.sets.map(function (s, i) { return '<div class="setrow"><span>Set ' + (i + 1) + '</span><input type="number" min="0" data-s="' + i + '" data-k="0" value="' + s[0] + '"><input type="number" min="0" data-s="' + i + '" data-k="1" value="' + s[1] + '"><button data-del="' + i + '" title="Supprimer">✕</button></div>'; }).join('') +
+          '<button data-add="1" style="margin-top:6px">+ Ajouter un set</button>' +
+          '<div style="display:flex;gap:8px;margin-top:12px"><button data-cancel="1">Annuler</button><button class="primary" data-save="1">Enregistrer</button></div></div>';
+      } else {
+        h += '<table><tr><td class="n">' + esc(m.teamA || '-') + '</td><td class="s">sets ' + won[0] + '</td><td class="p">' + m.pointsA + '</td></tr>' +
+          '<tr><td class="n">' + esc(m.teamB || '-') + '</td><td class="s">sets ' + won[1] + '</td><td class="p">' + m.pointsB + '</td></tr></table>' +
+          '<div class="note">Sets : ' + ((m.sets || []).map(function (s) { return s[0] + '–' + s[1]; }).join(', ') || 'aucun') + '</div>' +
+          '<button data-edit="' + t + '" style="margin-top:10px">Corriger</button>';
+      }
+      h += '</div>';
+    });
+    $('lives').innerHTML = h;
+  }
+  $('lives').addEventListener('input', function (e) {
+    var ed = e.target.closest('.ed'); if (!ed) return;
+    var x = editing[ed.getAttribute('data-t')], v = Math.max(0, parseInt(e.target.value, 10) || 0);
+    if (e.target.hasAttribute('data-e')) x[e.target.getAttribute('data-e')] = v;
+    else x.sets[+e.target.getAttribute('data-s')][+e.target.getAttribute('data-k')] = v;
+  });
+  $('lives').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-edit')) { var t = b.getAttribute('data-edit'), m = live.matches[t]; editing[t] = { pointsA: m.pointsA, pointsB: m.pointsB, sets: clone(m.sets || []) }; return renderLives(); }
+    var ed = b.closest('.ed'); if (!ed) return; var t2 = ed.getAttribute('data-t'), x = editing[t2];
+    if (b.hasAttribute('data-del')) { x.sets.splice(+b.getAttribute('data-del'), 1); renderLives(); }
+    else if (b.hasAttribute('data-add')) { x.sets.push([0, 0]); renderLives(); }
+    else if (b.hasAttribute('data-cancel')) { delete editing[t2]; renderLives(); }
+    else if (b.hasAttribute('data-save')) {
+      ask('Enregistrer la correction ?', '<p>Terrain ' + t2 + ' : points <b>' + x.pointsA + ' – ' + x.pointsB + '</b>, sets : ' + (x.sets.map(function (s) { return s[0] + '–' + s[1]; }).join(', ') || 'aucun') + '.</p><p class="note">Le changement est immédiat sur le grand écran et le téléphone de l\'arbitre.</p>', function () {
+        post('/api/admin/score', { terrain: t2, pointsA: x.pointsA, pointsB: x.pointsB, sets: x.sets }).then(function (j) {
+          if (j.ok) { delete editing[t2]; renderLives(); toast('Score corrigé ✔'); } else toast(j.error || 'Erreur');
+        });
+      });
+    }
+  });
+
+  // ---------- Arbitres ----------
+  function baseUrl() { return 'http://' + (ipChoice || 'ADRESSE') + ':' + live.port; }
+  function renderRefs() {
+    var a = live.addresses || [];
+    if (!ipChoice || !a.some(function (x) { return x.ip === ipChoice; })) ipChoice = a.length ? a[0].ip : null;
+    if (!a.length) $('ipbox').innerHTML = '<div class="warnbox"><b>Aucun réseau détecté.</b> Connectez cet ordinateur au Wi-Fi (ou au partage de connexion / routeur), puis rechargez cette page.</div>';
+    else if (a.length === 1) $('ipbox').innerHTML = '<div class="note">Adresse de cet ordinateur sur le réseau : <b>' + a[0].ip + '</b></div>';
+    else if (!$('ipsel')) $('ipbox').innerHTML = '<label>Plusieurs réseaux détectés : choisissez celui des téléphones (en général le Wi-Fi)</label><select id="ipsel" style="max-width:420px">' +
+      a.map(function (x) { return '<option value="' + x.ip + '"' + (x.ip === ipChoice ? ' selected' : '') + '>' + x.ip + ' — ' + esc(x.name) + '</option>'; }).join('') + '</select>';
+    var h = '';
+    ['1', '2', '3'].forEach(function (t) {
+      var url = baseUrl() + '/arbitre?m=' + t;
+      h += '<div class="live ref" style="--c:' + colorOf(live.matches[t].color) + '"><h3>Terrain ' + t + '</h3>' +
+        (ipChoice ? '<img src="/qr.svg?text=' + encodeURIComponent(url) + '" alt="QR">' : '') +
+        '<div class="url">' + esc(url) + '</div><div class="note" style="margin-top:8px">Code arbitre</div><div class="code">' + live.codes[t] + '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px"><input placeholder="Nouveau code" inputmode="numeric" maxlength="8" data-code="' + t + '"><button data-setcode="' + t + '">Changer</button></div></div>';
+    });
+    if (!document.activeElement || !document.activeElement.hasAttribute('data-code')) $('refs').innerHTML = h;
+  }
+  $('ipbox').addEventListener('change', function (e) { if (e.target.id === 'ipsel') { ipChoice = e.target.value; renderRefs(); } });
+  $('refs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-setcode]'); if (!b) return;
+    var t = b.getAttribute('data-setcode'), v = document.querySelector('[data-code="' + t + '"]').value.trim();
+    if (!/^\d{3,8}$/.test(v)) return toast('Le code doit contenir 3 à 8 chiffres.');
+    ask('Changer le code du terrain ' + t + ' ?', '<p>Nouveau code : <b>' + v + '</b>. Le téléphone de l\'arbitre devra saisir ce nouveau code.</p>', function () {
+      post('/api/admin/code', { terrain: t, code: v }).then(function (j) { if (j.ok) { document.activeElement.blur(); toast('Code changé ✔'); } else toast(j.error); });
+    });
+  });
+  $('print').onclick = function () { window.open('/admin/qr?ip=' + encodeURIComponent(ipChoice || ''), '_blank'); };
+  $('open-screen').onclick = function () { window.open('/ecran', 'grand-ecran'); };
+
+  connectLive('/events?admin=1', function (s) {
+    var first = !live; live = s;
+    if (first) { initDraft(); renderLayouts(); renderColForms(); }
+    published = JSON.stringify(draftSignature(live));
+    sendPreview(); renderLives(); renderRefs();
+  }, function (ok) { var n = $('net'); n.textContent = ok ? '● Serveur en marche' : 'Serveur arrêté ?'; n.classList.toggle('on', ok); });
+</script>
+</body>
+</html>

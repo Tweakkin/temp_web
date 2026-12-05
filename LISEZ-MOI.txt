@@ -1,0 +1,106 @@
+OCTOSPIKE – TABLEAU DE SCORE EN DIRECT
+======================================
+
+Fonctionne sans internet, en réseau local.
+L'ordinateur organisateur est le serveur ; les arbitres utilisent le navigateur de leur téléphone.
+
+
+A. INSTALLATION (une seule fois, AVANT le tournoi, avec internet)
+------------------------------------------------------------------
+1. Sur l'ordinateur organisateur, allez sur https://nodejs.org
+2. Téléchargez la version « LTS » et installez-la (Suivant, Suivant… Terminer).
+3. Décompressez le dossier « octospike-score » où vous voulez (Bureau par exemple).
+   Ne lancez pas le programme depuis l'intérieur du fichier zip : décompressez-le d'abord.
+
+C'est tout : il n'y a rien d'autre à installer, ni sur l'ordinateur ni sur les téléphones.
+
+
+B. LANCEMENT (le jour du tournoi)
+---------------------------------
+1. Connectez l'ordinateur au Wi-Fi du tournoi (ou au partage de connexion d'un téléphone,
+   ou au petit routeur). Les téléphones des arbitres doivent être sur LE MÊME réseau.
+2. Double-cliquez :
+     - Windows : DEMARRER-Windows.bat
+     - Mac     : DEMARRER-Mac.command
+       (1re fois sur Mac : clic droit > Ouvrir > Ouvrir, si le Mac refuse.)
+3. Une fenêtre noire s'ouvre : c'est le serveur. NE LA FERMEZ PAS pendant le tournoi.
+   Windows peut demander « Autoriser l'accès » (pare-feu) : cochez « Réseaux privés »
+   ET « Réseaux publics », puis cliquez sur Autoriser. Sinon les téléphones ne pourront pas se connecter.
+4. La page Organisateur s'ouvre toute seule dans le navigateur.
+   (Sinon, tapez dans le navigateur : http://localhost:3000/admin)
+
+
+C. LE GRAND ÉCRAN
+-----------------
+1. Branchez le grand écran à l'ordinateur (en mode « Étendre » ou « Dupliquer »).
+2. Sur la page Organisateur, cliquez sur « Ouvrir le grand écran ».
+3. Glissez cette fenêtre sur le grand écran et appuyez sur F11 (plein écran).
+   Sur Mac : Ctrl + Cmd + F.
+   Le design s'adapte tout seul à la taille de l'écran. Aucun bouton n'est visible.
+
+
+D. AVANT CHAQUE AFFICHAGE (page Organisateur, partie 1)
+------------------------------------------------------
+Étape 1 : choisissez 1, 2 ou 3 matchs à afficher.
+Étape 2 : pour chaque colonne : le terrain, la phase (Finale, Demi-finale, Classement 3/4…),
+          les deux équipes, la prochaine étape (« NEXT : ») et la couleur.
+          Pour un nouveau match sur un terrain, cochez « Nouveau match : remettre les scores à zéro ».
+Étape 3 : vérifiez l'aperçu, puis cliquez sur « Afficher sur le grand écran » et confirmez.
+Rien ne change sur le grand écran avant cette confirmation.
+
+
+E. LES ARBITRES
+---------------
+1. Page Organisateur, partie 3 : chaque terrain a un QR code et un code arbitre.
+   Vous pouvez imprimer les fiches avec « Imprimer les fiches arbitres ».
+2. L'arbitre connecte son téléphone au même Wi-Fi, scanne le QR code avec l'appareil photo,
+   puis tape le code.
+3. Il voit uniquement son match : +1 / −1 pour chaque équipe, « Terminer le set »
+   et « Remise à zéro » (toujours avec confirmation).
+4. Conseil : réglez la mise en veille du téléphone sur 5 ou 10 minutes.
+   Si le téléphone se met en veille ou perd le Wi-Fi, il se reconnecte tout seul
+   et réaffiche le bon score (indicateur « ● En direct » en haut à droite).
+
+
+F. CORRIGER UN SCORE
+--------------------
+Page Organisateur, partie 2 : « Corriger » sur le terrain voulu, modifiez les points
+ou les sets, puis « Enregistrer ». C'est immédiat partout.
+
+
+G. SAUVEGARDE
+-------------
+Chaque point est enregistré tout de suite dans le dossier « data ».
+Si l'ordinateur s'éteint ou si vous fermez la fenêtre : relancez le fichier DEMARRER,
+tout est revenu. Pour repartir d'un tournoi totalement vide : fermez le serveur
+et supprimez le dossier « data » (les codes arbitres seront aussi régénérés).
+
+
+H. PERSONNALISER LES IMAGES
+---------------------------
+Les images sont dans public/img. Remplacez un fichier en gardant EXACTEMENT le même nom :
+  fond.jpg (1920×1080), logo-octospike.png, logo-um6p.png,
+  bds-athleets.png, bds-emines.png, bds-asa.png
+Police : Helvetica (sur Windows, Arial la remplace automatiquement si Helvetica n'est pas installée).
+
+
+I. TESTER SANS TÉLÉPHONE (5 minutes)
+------------------------------------
+1. Lancez le serveur, page Organisateur ouverte.
+2. Ouvrez un 2e onglet : http://localhost:3000/arbitre?m=1 et tapez le code du terrain 1.
+3. Ouvrez un 3e onglet : http://localhost:3000/ecran
+4. Appuyez sur +1 dans l'onglet arbitre : le score change dans l'onglet écran.
+5. Fermez la fenêtre noire, relancez DEMARRER : le score est toujours là.
+
+
+EN CAS DE PROBLÈME
+------------------
+- « Le site est inaccessible » sur un téléphone :
+    • le téléphone est-il sur le même Wi-Fi que l'ordinateur ? (pas en 4G)
+    • pare-feu Windows : Paramètres > Confidentialité et sécurité > Sécurité Windows >
+      Pare-feu > Autoriser une application > cochez « Node.js » (Privé et Public).
+    • certains Wi-Fi publics (écoles, hôtels) bloquent les appareils entre eux :
+      utilisez alors le partage de connexion d'un téléphone ou un petit routeur.
+- « Le tableau de score semble DÉJÀ lancé » : une autre fenêtre noire est ouverte, fermez-la.
+- Plusieurs adresses dans la partie 3 : choisissez celle du Wi-Fi.
+- Le QR code ne marche pas : tapez l'adresse affichée sous le QR code dans le navigateur du téléphone.

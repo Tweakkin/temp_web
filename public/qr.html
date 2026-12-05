@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiches arbitres – OCTOSPIKE</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  body { margin: 0; font-family: var(--font); color: #111; }
+  .bar { padding: 14px; text-align: center; background: #f4efeb; }
+  .bar button { font: 700 18px var(--font); padding: 10px 24px; border-radius: 10px; border: 0; background: #1b1715; color: #FFDE59; cursor: pointer; }
+  .card { page-break-after: always; break-after: page; text-align: center; padding: 40px 20px; min-height: 90vh; box-sizing: border-box; }
+  .card img.logo { height: 120px; }
+  h1 { font-size: 64px; margin: 10px 0 0; }
+  .qr { width: 360px; height: 360px; margin: 18px auto; display: block; }
+  .url { font-size: 18px; color: #444; font-family: monospace; }
+  .code { font-size: 26px; margin-top: 26px; }
+  .code b { font-size: 70px; letter-spacing: 10px; display: block; }
+  .help { margin: 26px auto 0; max-width: 560px; font-size: 18px; font-weight: 500; color: #444; line-height: 1.5; }
+  @media print { .bar { display: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="window.print()">Imprimer</button></div>
+<div id="cards"></div>
+<script src="/live.js"></script>
+<script>
+  var ip = (location.search.match(/[?&]ip=([^&]+)/) || [])[1];
+  ip = ip ? decodeURIComponent(ip) : '';
+  var once = false;
+  connectLive('/events?admin=1', function (s) {
+    if (once) return; once = true;
+    var host = ip || (s.addresses[0] && s.addresses[0].ip) || 'ADRESSE';
+    var h = '';
+    ['1', '2', '3'].forEach(function (t) {
+      var url = 'http://' + host + ':' + s.port + '/arbitre?m=' + t;
+      h += '<div class="card"><img class="logo" src="/img/logo-octospike.png" alt=""><h1>TERRAIN ' + t + '</h1>' +
+        '<img class="qr" src="/qr.svg?text=' + encodeURIComponent(url) + '" alt=""><div class="url">' + url + '</div>' +
+        '<div class="code">Code arbitre<b>' + s.codes[t] + '</b></div>' +
+        '<div class="help">1. Connectez le téléphone au même Wi-Fi que l\'ordinateur.<br>2. Scannez le QR code avec l\'appareil photo.<br>3. Tapez le code arbitre.</div></div>';
+    });
+    document.getElementById('cards').innerHTML = h;
+  });
+</script>
+</body>
+</html>

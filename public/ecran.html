@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OCTOSPIKE – Grand écran</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1715; cursor: none; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; flex: none; overflow: hidden;
+    transform-origin: center center;
+    background: #cdb4a5 url(/img/fond.jpg) center / cover no-repeat;
+    font-family: var(--font); font-weight: 700; color: #fff;
+  }
+  .abs { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1; }
+  /* En-tête */
+  #um6p { position: absolute; left: 63px; top: 133px; height: 41px; }
+  #octo-ball { position: absolute; left: 50%; top: 24px; height: 136px; transform: translateX(-50%); }
+  #octo-title { left: 50%; top: 204px; font-size: 41px; color: #0a0a0a; letter-spacing: .5px; }
+  #octo-sub { left: 50%; top: 242px; font-size: 14.5px; color: #0a0a0a; letter-spacing: 1.6px; font-weight: 500; }
+  #bds { position: absolute; right: 60px; top: 92px; height: 116px; display: flex; gap: 34px; align-items: center; }
+  #bds img { height: 100%; width: auto; display: block; }
+  #bds img.wide { height: 92px; }
+  #bds img.emines { filter: drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
+  /* Colonnes */
+  .divider { position: absolute; top: 300px; bottom: 0; width: 4px; margin-left: -2px; background: #0a0a0a; }
+  .phase { color: #0a0a0a; }
+  .team { color: var(--c); -webkit-text-stroke: 4.5px #0b2023; paint-order: stroke fill; letter-spacing: 1.5px; }
+  .pts { color: #fff; }
+  .lbl { color: #fff; }
+  .hist { color: #fff; font-variant-numeric: tabular-nums; }
+  .won { display: inline-block; min-width: 1.15em; padding: .08em .18em .02em; margin-right: .35em; border-radius: .18em;
+         background: var(--c); color: #0b2023; text-align: center; -webkit-text-stroke: 0; }
+  .nextlbl { color: rgba(255, 255, 255, .78); }
+  .nextval { color: var(--c); -webkit-text-stroke: 3.5px #fff; paint-order: stroke fill; letter-spacing: .5px; }
+  .fade { transition: opacity .25s; }
+  @keyframes bump { 0% { transform: translate(-50%, -50%) scale(1); } 35% { transform: translate(-50%, -50%) scale(1.14); } 100% { transform: translate(-50%, -50%) scale(1); } }
+  .bump { animation: bump .45s ease-out; }
+  #apercu-badge { display: none; position: absolute; left: 20px; top: 20px; background: #111; color: #FFDE59;
+                  font-size: 34px; padding: 10px 22px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="um6p" src="/img/logo-um6p.png" alt="">
+  <img id="octo-ball" src="/img/logo-octospike.png" alt="">
+  <div id="octo-title" class="abs">OCTOSPIKE</div>
+  <div id="octo-sub" class="abs">8 SCHOOLS TOURNAMENT</div>
+  <div id="bds">
+    <img src="/img/bds-athleets.png" alt="">
+    <img src="/img/bds-emines.png" class="emines" alt="">
+    <img src="/img/bds-asa.png" class="wide" alt="">
+  </div>
+  <div id="cols"></div>
+  <div id="apercu-badge">APERÇU – pas encore affiché</div>
+</div>
+<script src="/live.js"></script>
+<script>
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  var isPreview = /[?&]apercu=1/.test(location.search);
+  var live = null, draft = null, prevPts = {};
+
+  // Positions issues du design (colonne de 640 px, facteur k selon le nombre de colonnes)
+  function layout(n) { return { 1: 1.3, 2: 1.2, 3: 1 }[n] || 1; }
+
+  function el(cls, x, y, size, html, extra) {
+    return '<div class="abs ' + cls + '" style="left:' + x + 'px;top:' + y + 'px;font-size:' + size + 'px;' + (extra || '') + '">' + html + '</div>';
+  }
+
+  function render() {
+    if (!live) return;
+    var screen = live.screen, matches = live.matches;
+    if (isPreview && draft) {
+      screen = draft.screen;
+      matches = {};
+      Object.keys(live.matches).forEach(function (t) {
+        var m = Object.assign({}, live.matches[t]), d = draft.matches && draft.matches[t];
+        if (d) { ['phase', 'teamA', 'teamB', 'next', 'color'].forEach(function (k) { m[k] = d[k]; });
+                 if (d.resetScores) { m.pointsA = 0; m.pointsB = 0; m.sets = []; } }
+        matches[t] = m;
+      });
+    }
+    var n = screen.columns, W = 1920 / n, k = layout(n), html = '';
+    for (var i = 0; i < n; i++) {
+      var t = screen.slots[i], m = matches[t] || {}, cx = W * i + W / 2, c = colorOf(m.color);
+      var won = setsWon(m), sets = m.sets || [];
+      var histA = sets.map(function (s) { return pad2(s[0]); }).concat('-').join(' ');
+      var histB = sets.map(function (s) { return pad2(s[1]); }).concat('-').join(' ');
+      if (screen.showSetsWon !== false) {
+        histA = '<span class="won">' + won[0] + '</span>' + histA;
+        histB = '<span class="won">' + won[1] + '</span>' + histB;
+      }
+      var setX = cx - 162 * k, histMid = 680;
+      html += '<div class="col" style="--c:' + c + '">';
+      if (m.phase) html += el('phase', cx, 309, 30 * k, esc(m.phase.toUpperCase()));
+      html += el('team fit', cx, 384, 70 * k, esc((m.teamA || '-').toUpperCase()), 'max-width:none" data-max="' + (W * 0.92));
+      html += el('pts', cx, 623 - 92 * k, 104 * k, m.pointsA || 0, '" data-key="' + t + 'A');
+      html += el('lbl', setX, histMid - 78 * k, 36 * k, 'SET');
+      var histR = cx - 100 * k, histMax = histR - W * i - 14;
+      html += el('hist', histR, histMid - 21.5 * k, 28 * k, histA, 'transform:translate(-100%,-50%)" data-max="' + histMax);
+      html += el('hist', histR, histMid + 21.5 * k, 28 * k, histB, 'transform:translate(-100%,-50%)" data-max="' + histMax);
+      html += el('pts', cx, 623 + 92 * k, 104 * k, m.pointsB || 0, '" data-key="' + t + 'B');
+      html += el('team fit', cx, 926, 70 * k, esc((m.teamB || '-').toUpperCase()), '" data-max="' + (W * 0.92));
+      if (m.next) {
+        html += el('nextlbl', cx - 238 * k, 1027, 32 * k, 'NEXT :', 'transform:translate(0,-50%)');
+        html += el('nextval', cx + 16 * k, 1027, 32 * k, esc(m.next.toUpperCase()));
+      }
+      html += '</div>';
+      if (i > 0) html += '<div class="divider" style="left:' + (W * i) + 'px"></div>';
+    }
+    document.getElementById('cols').innerHTML = html;
+
+    // Noms trop longs : on réduit la taille pour qu'ils tiennent dans la colonne
+    document.querySelectorAll('.fit, .hist').forEach(function (e) {
+      var max = Number(e.getAttribute('data-max')), fs = parseFloat(e.style.fontSize);
+      while (e.offsetWidth > max && fs > 14) { fs -= 2; e.style.fontSize = fs + 'px'; }
+    });
+    // Petit effet quand un score change
+    document.querySelectorAll('.pts').forEach(function (e) {
+      var key = e.getAttribute('data-key'), v = e.textContent;
+      if (prevPts[key] !== undefined && prevPts[key] !== v) { e.classList.add('bump'); }
+      prevPts[key] = v;
+    });
+  }
+
+  if (isPreview) {
+    document.getElementById('apercu-badge').style.display = 'block';
+    document.body.style.cursor = 'default';
+    window.addEventListener('message', function (e) { if (e.data && e.data.screen) { draft = e.data; render(); } });
+  }
+  connectLive('/events', function (s) { live = s; render(); });
+  if (document.fonts) document.fonts.ready.then(render);
+</script>
+</body>
+</html>

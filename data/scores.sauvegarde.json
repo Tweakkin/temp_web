@@ -1,0 +1,53 @@
+{
+  "screen": {
+    "columns": 3,
+    "slots": [
+      "1",
+      "2",
+      "3"
+    ],
+    "showSetsWon": true,
+    "publishedAt": "2026-12-05T13:18:31.198Z"
+  },
+  "matches": {
+    "1": {
+      "phase": "",
+      "teamA": "",
+      "teamB": "",
+      "next": "",
+      "color": "cyan",
+      "pointsA": 0,
+      "pointsB": 0,
+      "sets": [],
+      "rev": 1
+    },
+    "2": {
+      "phase": "",
+      "teamA": "",
+      "teamB": "",
+      "next": "",
+      "color": "cyan",
+      "pointsA": 0,
+      "pointsB": 0,
+      "sets": [],
+      "rev": 1
+    },
+    "3": {
+      "phase": "",
+      "teamA": "",
+      "teamB": "",
+      "next": "",
+      "color": "cyan",
+      "pointsA": 0,
+      "pointsB": 0,
+      "sets": [],
+      "rev": 1
+    }
+  },
+  "codes": {
+    "1": "1234",
+    "2": "8624",
+    "3": "8562"
+  },
+  "teamsUsed": []
+}

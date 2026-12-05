@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Arbitre – OCTOSPIKE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: #14110f; color: #fff; font-family: var(--font); }
+  body { padding: env(safe-area-inset-top) 12px calc(14px + env(safe-area-inset-bottom)); touch-action: manipulation;
+         -webkit-user-select: none; user-select: none; }
+  button { font-family: inherit; font-weight: 700; border: 0; border-radius: 18px; cursor: pointer; touch-action: manipulation; }
+  button:active { transform: scale(.97); filter: brightness(1.15); }
+  .hidden { display: none !important; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px 8px; gap: 8px; }
+  header .t { font-size: 15px; color: #cbb9ad; line-height: 1.2; }
+  header .t b { color: #fff; font-size: 19px; display: block; }
+  .pill { font-size: 13px; padding: 6px 11px; border-radius: 99px; white-space: nowrap; background: #4a2a1c; color: #ffb38a; }
+  .pill.on { background: #173b2a; color: #7ED957; }
+  .team { background: #221d1a; border-radius: 22px; padding: 12px 12px 14px; margin: 10px 0; border: 3px solid var(--c); }
+  .team .name { font-size: 24px; color: var(--c); text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+  .team .sets { text-align: center; color: #cbb9ad; font-size: 14px; margin-top: 4px; font-weight: 500; }
+  .team .sets b { color: #fff; }
+  .row { display: grid; grid-template-columns: 1fr 1.25fr 1.6fr; gap: 10px; align-items: center; margin-top: 10px; }
+  .score { font-size: 74px; text-align: center; line-height: 1; font-variant-numeric: tabular-nums; }
+  .minus { height: 92px; font-size: 30px; background: #3a3330; color: #fff; }
+  .plus { height: 110px; font-size: 44px; background: var(--c); color: #0b2023; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .actions button { height: 64px; font-size: 18px; }
+  .endset { background: #FFDE59; color: #2a2000; }
+  .reset { background: #2b2522; color: #ff8a8a; border: 2px solid #ff5757 !important; }
+  .small { text-align: center; margin-top: 18px; }
+  .small a { color: #9d8d83; font-size: 14px; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); background: #ff5757; color: #fff; padding: 14px;
+           border-radius: 14px; text-align: center; font-size: 16px; z-index: 30; }
+  /* Écran code */
+  .login { max-width: 420px; margin: 9vh auto 0; text-align: center; }
+  .login img { height: 96px; }
+  .login h1 { font-size: 26px; margin: 12px 0 4px; }
+  .login p { color: #cbb9ad; margin: 0 0 20px; font-weight: 500; }
+  .login input { width: 100%; font: 700 40px var(--font); text-align: center; letter-spacing: 10px; padding: 14px; border-radius: 16px;
+                 border: 3px solid #5CE1E6; background: #221d1a; color: #fff; outline: none; }
+  .login button { width: 100%; height: 66px; font-size: 22px; margin-top: 14px; background: #5CE1E6; color: #0b2023; }
+  .err { color: #ff8a8a; min-height: 24px; margin-top: 10px; font-weight: 500; }
+  .pick a { display: block; background: #221d1a; color: #fff; text-decoration: none; padding: 20px; border-radius: 16px; margin: 10px 0; font-size: 22px; }
+  /* Fenêtre de confirmation */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: flex-end; justify-content: center; z-index: 40; padding: 12px; }
+  .modal .box { background: #221d1a; border-radius: 22px; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); width: 100%; max-width: 480px; }
+  .modal h2 { margin: 0 0 8px; font-size: 22px; }
+  .modal p { margin: 0 0 18px; color: #e5d8cf; font-weight: 500; font-size: 17px; line-height: 1.35; }
+  .modal .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal .btns button { height: 62px; font-size: 18px; }
+  .no { background: #3a3330; color: #fff; }
+  .yes { background: #FFDE59; color: #2a2000; }
+  .yes.danger { background: #ff5757; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Choix du terrain (si le lien n'en indique pas) -->
+<div id="pick" class="login pick hidden">
+  <img src="/img/logo-octospike.png" alt="">
+  <h1>Quel terrain arbitrez-vous ?</h1>
+  <a href="?m=1">Terrain 1</a><a href="?m=2">Terrain 2</a><a href="?m=3">Terrain 3</a>
+</div>
+
+<!-- Saisie du code -->
+<div id="login" class="login hidden">
+  <img src="/img/logo-octospike.png" alt="">
+  <h1 id="login-title">Terrain</h1>
+  <p>Entrez le code arbitre donné par l'organisateur</p>
+  <input id="code" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
+  <button id="go">Valider</button>
+  <div class="err" id="login-err"></div>
+</div>
+
+<!-- Commandes -->
+<div id="main" class="hidden">
+  <header>
+    <div class="t" id="hdr"><b>Terrain</b></div>
+    <span class="pill" id="net">Connexion…</span>
+  </header>
+  <div class="team" id="teamA"></div>
+  <div class="team" id="teamB"></div>
+  <div class="actions">
+    <button class="endset" id="btn-endset">Terminer le set</button>
+    <button class="reset" id="btn-reset">Remise à zéro</button>
+  </div>
+  <div class="small"><a href="#" id="logout">Changer de code / terrain</a></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modal" class="modal hidden"><div class="box">
+  <h2 id="m-title"></h2><p id="m-text"></p>
+  <div class="btns"><button class="no" id="m-no">Annuler</button><button class="yes" id="m-yes">Confirmer</button></div>
+</div></div>
+
+<script src="/live.js"></script>
+<script>
+  var t = (location.search.match(/[?&]m=([1-3])/) || [])[1];
+  var KEY = 'octospike-code-' + t;
+  var code = null, match = null, connected = false, busy = false;
+  function $(id) { return document.getElementById(id); }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function show(id) { ['pick', 'login', 'main'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
+  function toast(msg) { var e = $('toast'); e.textContent = msg; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.add('hidden'); }, 3500); }
+
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { j.status = r.status; return j; }); });
+  }
+
+  function tryLogin(c, silent) {
+    return post('/api/arbitre/' + t + '/login', { code: c }).then(function (j) {
+      if (j.ok) { code = c; store(KEY, c); match = j.match; show('main'); render(); startLive(); }
+      else { store(KEY, null); show('login'); if (!silent) $('login-err').textContent = 'Code incorrect.'; }
+    }).catch(function () { show('login'); $('login-err').textContent = 'Serveur injoignable. Vérifiez le Wi-Fi.'; });
+  }
+
+  var liveStarted = false;
+  function startLive() {
+    if (liveStarted) return; liveStarted = true;
+    connectLive('/events', function (s) { match = s.matches[t]; render(); },
+      function (ok) { connected = ok; var n = $('net'); n.textContent = ok ? '● En direct' : 'Reconnexion…'; n.classList.toggle('on', ok); });
+  }
+
+  function teamName(side) { return (side === 'A' ? match.teamA : match.teamB) || ('Équipe ' + side); }
+  function render() {
+    if (!match) return;
+    var c = colorOf(match.color), won = setsWon(match);
+    document.body.style.setProperty('--c', c);
+    $('hdr').innerHTML = '<b>Terrain ' + t + '</b>' + esc(match.phase || '');
+    ['A', 'B'].forEach(function (side, i) {
+      var hist = (match.sets || []).map(function (s) { return i ? s[1] : s[0]; }).join(' · ');
+      $('team' + side).innerHTML =
+        '<div class="name">' + esc(teamName(side).toUpperCase()) + '</div>' +
+        '<div class="sets">Sets gagnés : <b>' + won[i] + '</b>' + (hist ? ' &nbsp;(' + hist + ')' : '') + '</div>' +
+        '<div class="row"><button class="minus" data-side="' + side + '">−1</button>' +
+        '<div class="score">' + (side === 'A' ? match.pointsA : match.pointsB) + '</div>' +
+        '<button class="plus" data-side="' + side + '">+1</button></div>';
+    });
+  }
+
+  function action(body) {
+    if (busy && body.type !== 'plus' && body.type !== 'minus') return;
+    busy = true;
+    body.code = code;
+    return post('/api/arbitre/' + t + '/action', body).then(function (j) {
+      busy = false;
+      if (j.ok) { match = j.match; render(); if (navigator.vibrate) navigator.vibrate(15); }
+      else if (j.status === 403) { store(KEY, null); show('login'); $('login-err').textContent = 'Le code a changé. Entrez le nouveau code.'; }
+      else toast(j.error || 'Erreur');
+    }).catch(function () { busy = false; toast('Pas de connexion : le point n\'a PAS été compté. Réessayez.'); });
+  }
+
+  function confirmBox(title, text, danger, onYes) {
+    $('m-title').textContent = title; $('m-text').innerHTML = text;
+    $('m-yes').classList.toggle('danger', !!danger);
+    $('modal').classList.remove('hidden');
+    $('m-no').onclick = function () { $('modal').classList.add('hidden'); };
+    $('m-yes').onclick = function () { $('modal').classList.add('hidden'); onYes(); };
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-side]');
+    if (!b) return;
+    action({ type: b.classList.contains('plus') ? 'plus' : 'minus', team: b.getAttribute('data-side') });
+  });
+  $('btn-endset').onclick = function () {
+    if (match.pointsA === match.pointsB) return toast('Égalité : impossible de terminer le set.');
+    var w = match.pointsA > match.pointsB ? 'A' : 'B';
+    confirmBox('Terminer le set ' + ((match.sets || []).length + 1) + ' ?',
+      'Score du set : <b>' + match.pointsA + ' – ' + match.pointsB + '</b><br>Set gagné par <b>' + esc(teamName(w)) + '</b>.<br>Les points repartent à 0.',
+      false, function () { action({ type: 'endSet' }); });
+  };
+  $('btn-reset').onclick = function () {
+    confirmBox('Remettre le match à zéro ?', 'Tous les points <b>et tous les sets</b> de ce match seront effacés.', true,
+      function () { action({ type: 'reset' }); });
+  };
+  $('go').onclick = function () { $('login-err').textContent = ''; tryLogin($('code').value.trim()); };
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
+  $('logout').onclick = function (e) { e.preventDefault(); store(KEY, null); location.href = '/arbitre'; };
+
+  if (!t) show('pick');
+  else {
+    $('login-title').textContent = 'Terrain ' + t;
+    var saved = load(KEY);
+    if (saved) tryLogin(saved, true); else show('login');
+  }
+</script>
+</body>
+</html>
