@@ -335,11 +335,12 @@
   });
 
   // ---------- Arbitres ----------
-  function baseUrl() { return 'http://' + (ipChoice || 'ADRESSE') + ':' + live.port; }
+  function baseUrl() { return refereeBaseUrl(live, ipChoice); }
   function renderRefs() {
     var a = live.addresses || [];
     if (!ipChoice || !a.some(function (x) { return x.ip === ipChoice; })) ipChoice = a.length ? a[0].ip : null;
-    if (!a.length) $('ipbox').innerHTML = '<div class="warnbox"><b>Aucun réseau détecté.</b> Connectez cet ordinateur au Wi-Fi (ou au partage de connexion / routeur), puis rechargez cette page.</div>';
+    if (refereeUsesPublicUrl()) $('ipbox').innerHTML = '<div class="note">Les arbitres peuvent ouvrir ce site avec leur connexion Internet : <b>' + esc(location.origin) + '</b></div>';
+    else if (!a.length) $('ipbox').innerHTML = '<div class="warnbox"><b>Aucun réseau détecté.</b> Connectez cet ordinateur au Wi-Fi (ou au partage de connexion / routeur), puis rechargez cette page.</div>';
     else if (a.length === 1) $('ipbox').innerHTML = '<div class="note">Adresse de cet ordinateur sur le réseau : <b>' + a[0].ip + '</b></div>';
     else if (!$('ipsel')) $('ipbox').innerHTML = '<label>Plusieurs réseaux détectés : choisissez celui des téléphones (en général le Wi-Fi)</label><select id="ipsel" style="max-width:420px">' +
       a.map(function (x) { return '<option value="' + x.ip + '"' + (x.ip === ipChoice ? ' selected' : '') + '>' + x.ip + ' — ' + esc(x.name) + '</option>'; }).join('') + '</select>';
@@ -347,7 +348,7 @@
     ['1', '2', '3'].forEach(function (t) {
       var url = baseUrl() + '/arbitre?m=' + t;
       h += '<div class="live ref" style="--c:' + colorOf(live.matches[t].color) + '"><h3>Terrain ' + t + '</h3>' +
-        (ipChoice ? '<img src="/qr.svg?text=' + encodeURIComponent(url) + '" alt="QR">' : '') +
+        ((refereeUsesPublicUrl() || ipChoice) ? '<img src="/qr.svg?text=' + encodeURIComponent(url) + '" alt="QR">' : '') +
         '<div class="url">' + esc(url) + '</div><div class="note" style="margin-top:8px">Code arbitre</div><div class="code">' + live.codes[t] + '</div>' +
         '<div style="display:flex;gap:6px;margin-top:8px"><input placeholder="Nouveau code" inputmode="numeric" maxlength="8" data-code="' + t + '"><button data-setcode="' + t + '">Changer</button></div></div>';
     });

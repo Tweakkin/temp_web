@@ -29,14 +29,14 @@
   var once = false;
   connectLive('/events?admin=1', function (s) {
     if (once) return; once = true;
-    var host = ip || (s.addresses[0] && s.addresses[0].ip) || 'ADRESSE';
+    var base = refereeBaseUrl(s, ip);
     var h = '';
     ['1', '2', '3'].forEach(function (t) {
-      var url = 'http://' + host + ':' + s.port + '/arbitre?m=' + t;
+      var url = base + '/arbitre?m=' + t;
       h += '<div class="card"><img class="logo" src="/img/logo-octospike.png" alt=""><h1>TERRAIN ' + t + '</h1>' +
-        '<img class="qr" src="/qr.svg?text=' + encodeURIComponent(url) + '" alt=""><div class="url">' + url + '</div>' +
+        '<img class="qr" src="/qr.svg?text=' + encodeURIComponent(url) + '" alt=""><div class="url">' + esc(url) + '</div>' +
         '<div class="code">Code arbitre<b>' + s.codes[t] + '</b></div>' +
-        '<div class="help">1. Connectez le téléphone au même Wi-Fi que l\'ordinateur.<br>2. Scannez le QR code avec l\'appareil photo.<br>3. Tapez le code arbitre.</div></div>';
+        '<div class="help">1. ' + (refereeUsesPublicUrl() ? 'Connectez le téléphone à Internet.' : 'Connectez le téléphone au même Wi-Fi que l\'ordinateur.') + '<br>2. Scannez le QR code avec l\'appareil photo.<br>3. Tapez le code arbitre.</div></div>';
     });
     document.getElementById('cards').innerHTML = h;
   });

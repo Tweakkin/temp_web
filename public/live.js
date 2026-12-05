@@ -36,3 +36,16 @@ function setsWon(m) {
 }
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+// Public deployments use their HTTPS origin; local servers keep LAN selection.
+function refereeUsesPublicUrl() {
+  var host = location.hostname;
+  return !(/^(localhost|127(?:\.\d+){3}|\[?::1\]?|0\.0\.0\.0)$/i.test(host) ||
+    /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || /\.local$/i.test(host));
+}
+function refereeBaseUrl(state, ip) {
+  if (refereeUsesPublicUrl()) return location.origin;
+  var addresses = state.addresses || [];
+  var host = ip || (addresses[0] && addresses[0].ip);
+  return host ? 'http://' + host + ':' + state.port : location.origin;
+}
